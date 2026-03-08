@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Products | RVN Petal Prowess</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Segoe+UI&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #f5f7f6 0%, #e8f5e9 100%);
+      color: #333;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    header {
+      background: #2f6b3f;
+      color: white;
+      padding: 18px 0;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      letter-spacing: 1px;
+    }
+
+    .products {
+      padding: 70px 0;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 36px;
+      font-family: 'Playfair Display', serif;
+      color: #2f6b3f;
+      margin-bottom: 50px;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 30px;
+    }
+
+    .product-card {
+      position: relative;
+      background: white;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.12), inset 0 0 8px rgba(46,125,50,0.03);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      overflow: hidden;
+    }
+
+    /* Card hover lift and shadow */
+    .product-card:hover,
+    .product-card:focus-within {
+      transform: translateY(-10px) scale(1.04);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.25);
+      border: 2px solid #2f6b3f;
+    }
+
+    /* Image zoom */
+    .product-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      transition: transform 0.3s ease;
+    }
+
+    .product-card:hover img {
+      transform: scale(1.08);
+    }
+
+    .product-card h3 {
+      color: #2f6b3f;
+      margin-bottom: 10px;
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+    }
+
+    .product-card p {
+      font-size: 15px;
+      margin-bottom: 15px;
+      color: #555;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      background: #2f6b3f;
+      color: white;
+      border-radius: 6px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      background: #245530;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .back {
+      display: inline-block;
+      margin-top: 40px;
+      color: #2f6b3f;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .back:hover {
+      color: #145225;
+    }
+
+    /* Smooth fade-in animation for cards */
+    .product-card {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.5s forwards;
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌸 Our Products</h1>
+</header>
+
+<section class="products">
+  <div class="container">
+    <h2 class="section-title">Choose Your Flowers</h2>
+
+    <div class="products-grid">
+      <div class="product-card">
+        <img src="3.jpg/ea84b9ab-446b-4b1e-abe3-27e4186a3e2d.jpg">
+        <h3>Assorted Flowers</h3>
+        <p>A mix of fresh seasonal flowers.</p>
+        <a href="order.html?product=Assorted Flowers" class="btn">Order Now</a>
+      </div>
+
+      <div class="product-card">
+        <img src="product1/bg.jpg/0cc187c2-6772-4547-91b1-aa609094f5d3.jpg">
+        <h3>Custom Bouquet</h3>
+        <p>Create your own bouquet design.</p>
+        <a href="order.html?product=Custom Bouquet" class="btn">Order Now</a>
+      </div>
+
+      <div class="product-card">
+        <img src="2.jpg/3aace3da-ad32-4722-b170-79fdcac9ac75.jpg">
+        <h3>Custom Pot</h3>
+        <p>Personalized potted plants.</p>
+        <a href="order.html?product=Custom Pot" class="btn">Order Now</a>
+      </div>
+    </div>
+
+    <div style="text-align:center;">
+      <a href="index.html" class="back">← Back to Home</a>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

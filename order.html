@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Place Order | RVN Petal Prowess</title>
+  
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:"Segoe UI", Arial, sans-serif; }
+
+    body.order-page { 
+      min-height:100vh; 
+      background: #e8f5e9 url('flower-icons.png') repeat;
+      display:flex; 
+      justify-content:center; 
+      align-items:center; 
+      padding:20px; 
+      position: relative;
+    }
+
+    .order-container { width:100%; max-width:540px; }
+
+    .order-form { 
+      background:#fff; 
+      padding:30px; 
+      border-radius:16px; 
+      box-shadow:0 15px 40px rgba(0,0,0,0.15); 
+      position: relative;
+      overflow: hidden;
+    }
+
+    .order-form::before,
+    .order-form::after {
+      content: '🌸';
+      font-size: 40px;
+      position: absolute;
+      color: rgba(46,125,50,0.1);
+    }
+    .order-form::before { top:10px; left:10px; }
+    .order-form::after { bottom:10px; right:10px; }
+
+    h2 { text-align:center; color:#2e7d32; margin-bottom:20px; position: relative; }
+    h2::before { content: '🌼'; margin-right: 8px; }
+
+    label { display:block; margin:12px 0 6px; font-weight:600; }
+    input, textarea, select { 
+      width:100%; padding:10px 12px; border-radius:8px; border:1px solid #ccc; transition: all 0.3s ease; 
+    }
+    input:focus, textarea:focus, select:focus {
+      outline:none; border-color:#2e7d32; box-shadow: 0 0 6px rgba(46,125,50,0.3);
+    }
+    textarea { resize:vertical; }
+
+    .price-box { background:#f1f8f4; padding:12px; border-radius:10px; margin-top:8px; font-size:0.9rem; text-align:center; }
+
+    .qty-wrapper { display:flex; align-items:center; gap:10px; margin-top:5px; }
+    .qty-wrapper button { width:36px; height:36px; border-radius:50%; border:none; background:#2e7d32; color:#fff; font-size:18px; cursor:pointer; transition: transform 0.2s ease; }
+    .qty-wrapper button:hover { transform: scale(1.1); }
+    .qty-wrapper input { text-align:center; width:70px; font-size:1rem; }
+
+    .total { margin-top:15px; font-size:1.1rem; font-weight:bold; color:#2e7d32; text-align:center; }
+
+    .checkbox-group { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; }
+
+    .actions { display:flex; gap:12px; margin-top:20px; }
+    .btn { flex:1; padding:12px; border-radius:25px; border:none; cursor:pointer; font-weight:bold; transition: all 0.3s ease; }
+    .submit-btn { background:#2e7d32; color:white; }
+    .submit-btn:hover { background:#245432; transform: translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,0.2);}
+    .cancel-btn { background:#ccc; }
+    .cancel-btn:hover { background:#b5b5b5; transform: translateY(-2px); }
+
+    #timeSection { display:block; margin-top:10px; }
+
+    /* ===== MAP STYLES ===== */
+    #mapContainer {
+      margin-top: 10px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid #e0e0e0;
+      display: none;
+    }
+
+    #map {
+      height: 250px;
+      width: 100%;
+    }
+
+    .map-instruction {
+      background: #f1f8f4;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      color: #2e7d32;
+      text-align: center;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .address-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .map-btn {
+      padding: 8px 16px;
+      background: #2e7d32;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.3s ease;
+    }
+
+    .map-btn:hover {
+      background: #245432;
+    }
+
+    .map-btn.secondary {
+      background: #666;
+    }
+
+    .map-btn.secondary:hover {
+      background: #555;
+    }
+
+    /* Custom marker style */
+    .custom-marker {
+      background: #2e7d32;
+      border: 2px solid white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+    }
+
+    /* ===== POPUP ===== */
+    #thankYouPopup {
+      position: fixed;
+      top:50%; left:50%;
+      transform: translate(-50%, -50%);
+      background:#2e7d32;
+      color:white;
+      padding:25px 40px;
+      border-radius:20px;
+      font-size:1.2rem;
+      font-weight:bold;
+      text-align:center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      display:none;
+      z-index:1000;
+      overflow:hidden;
+    }
+
+    .flower-emoji {
+      position: absolute;
+      font-size: 20px;
+      animation: floatUp 3s ease forwards;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity:1; }
+      50% { transform: translateY(-40px) scale(1.2); opacity:1; }
+      100% { transform: translateY(-80px) scale(0.8); opacity:0; }
+    }
+  </style>
+</head>
+
+<body class="order-page">
+
+<div class="order-container">
+  <form class="order-form" onsubmit="submitOrder(event)">
+    <h2>Place Your Order</h2>
+
+    <label>Product</label>
+    <input type="text" id="product" readonly>
+
+    <label>Size</label>
+    <select id="size" onchange="updatePrice()" required>
+      <option value="Small">Small</option>
+      <option value="Medium">Medium</option>
+      <option value="Large">Large</option>
+    </select>
+
+    <div class="price-box" id="priceBox"></div>
+
+    <label>Delivery Method</label>
+    <select id="deliveryMethod" onchange="toggleAddress()" required>
+      <option value="Pickup">Pickup</option>
+      <option value="Delivery">Delivery</option>
+    </select>
+
+    <div id="addressSection">
+      <label id="addressLabel">Delivery Address</label>
+      <textarea id="address" placeholder="Enter your delivery address or use the map below to pin location"></textarea>
+      
+      <div id="mapContainer">
+        <div class="map-instruction">📍 Click on the map to pin your delivery location</div>
+        <div id="map"></div>
+      </div>
+      
+      <div class="address-controls" id="addressControls" style="display: none;">
+        <button type="button" class="map-btn" onclick="getCurrentLocation()">📍 Use My Location</button>
+        <button type="button" class="map-btn secondary" onclick="clearMapSelection()">🗑️ Clear Pin</button>
+      </div>
+
+      <!-- Added delivery info box -->
+      <div id="deliveryInfo" class="price-box" style="display:none;">
+        Delivery Distance: <span id="deliveryKm">0</span> km | Delivery Charge: ₱<span id="deliveryCharge">0</span>
+      </div>
+    </div>
+
+    <label>Full Name</label>
+    <input type="text" id="name" required>
+
+    <label>Email</label>
+    <input type="email" id="email" required>
+
+    <label>Phone</label>
+    <input type="tel" id="phone" required>
+
+    <label>Date of Pick up/Delivery</label>
+    <input type="date" id="dateNeeded" onchange="toggleTime()" required>
+
+    <div id="timeSection">
+      <label>Time of Pick up/Delivery</label>
+      <input type="time" id="timeNeeded" required>
+    </div>
+
+    <div id="flowerPreferencesSection">
+      <label>Flower Preferences (Custom only)</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" value="Roses"> Roses</label>
+        <label><input type="checkbox" value="Sunflowers"> Sunflowers</label>
+        <label><input type="checkbox" value="Baby's Breath"> Baby's Breath</label>
+        <label><input type="checkbox" value="Lisianthus"> Lisianthus</label>
+        <label><input type="checkbox" value="Zinnia"> Zinnia</label>
+      </div>
+    </div>
+
+    <label>Notes</label>
+    <textarea id="notes"></textarea>
+
+    <label>Quantity</label>
+    <div class="qty-wrapper">
+      <button type="button" onclick="changeQty(-1)">−</button>
+      <input type="number" id="quantity" value="1" readonly>
+      <button type="button" onclick="changeQty(1)">+</button>
+    </div>
+
+    <div class="total" id="totalPrice">Total: ₱0</div>
+
+    <div class="actions">
+      <button type="submit" class="btn submit-btn">Submit Order</button>
+      <button type="button" class="btn cancel-btn" onclick="cancelOrder()">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<!-- Popup -->
+<div id="thankYouPopup">Thank you for your order! Your order has been successfully submitted. We will notify you via email or phone number once your order has been approved or rejected.Please stay tuned for updates.</div>
+<!-- Leaflet JavaScript -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+  const prices = {
+    "Assorted Flowers": { Small:150, Medium:250, Large:350 },
+    "Custom Bouquet": { Small:500, Medium:1000, Large:1500 },
+    "Custom Pot": { Small:150, Medium:250, Large:350 }
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const productInput = document.getElementById("product");
+  const flowerSection = document.getElementById("flowerPreferencesSection");
+  const sizeEl = document.getElementById("size");
+  const priceBox = document.getElementById("priceBox");
+  const quantity = document.getElementById("quantity");
+  const totalPrice = document.getElementById("totalPrice");
+  const addressSection = document.getElementById("addressSection");
+  const addressInput = document.getElementById("address");
+  const addressLabel = document.getElementById("addressLabel");
+  const deliveryMethod = document.getElementById("deliveryMethod");
+  const timeSection = document.getElementById("timeSection");
+  const timeInput = document.getElementById("timeNeeded");
+  const thankYouPopup = document.getElementById("thankYouPopup");
+  const mapContainer = document.getElementById("mapContainer");
+  const addressControls = document.getElementById("addressControls");
+
+  // DELIVERY INFO ELEMENTS
+  const deliveryInfo = document.getElementById("deliveryInfo");
+  const deliveryKmEl = document.getElementById("deliveryKm");
+  const deliveryChargeEl = document.getElementById("deliveryCharge");
+
+  // Map variables
+  let map, marker;
+
+  productInput.value = params.get("product") || "Assorted Flowers";
+  if (productInput.value.includes("Assorted")) flowerSection.style.display = "none";
+
+  function updatePrice() {
+    const price = prices[productInput.value][sizeEl.value];
+    priceBox.innerHTML = `Price: ₱${price}`;
+    updateTotal();
+  }
+
+  function changeQty(val) {
+    quantity.value = Math.max(1, parseInt(quantity.value) + val);
+    updateTotal();
+  }
+
+  function updateTotal() {
+    let productTotal = prices[productInput.value][sizeEl.value] * quantity.value;
+    // Add delivery charge if visible
+    const deliveryCharge = marker && deliveryMethod.value === "Delivery" ? parseInt(deliveryChargeEl.innerText) : 0;
+    totalPrice.innerText = `Total: ₱${productTotal + deliveryCharge}`;
+  }
+
+  function toggleAddress() {
+    addressSection.style.display = "block";
+    if (deliveryMethod.value === "Delivery") {
+      addressLabel.innerText = "Delivery Address";
+      addressInput.value = "";
+      addressInput.removeAttribute("readonly");
+      mapContainer.style.display = "block";
+      addressControls.style.display = "flex";
+      
+      // Initialize map if not already done
+      if (!map) {
+        initMap();
+      }
+      
+      // Delivery charge popup
+      alert("Delivery charges ₱10 per kilometer.");
+    } else {
+      addressLabel.innerText = "Pick up Address";
+      addressInput.value = "Zone 1, Sankanan, Manolo Fortich Bukidnon.\nStore Hours: 8AM - 6PM -- MON - SAT";
+      addressInput.setAttribute("readonly", true);
+      mapContainer.style.display = "none";
+      addressControls.style.display = "none";
+      deliveryInfo.style.display = "none";
+    }
+    updateDeliveryInfo();
+  }
+
+  function toggleTime() {
+    timeSection.style.display = document.getElementById("dateNeeded").value ? "block" : "none";
+  }
+
+  // Initialize Leaflet Map
+  function initMap() {
+    // Default location (Manolo Fortich, Bukidnon)
+    const defaultLocation = [8.3553, 124.8619];
+    
+    map = L.map('map').setView(defaultLocation, 13);
+    
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Add click listener to map
+    map.on('click', function(e) {
+      placeMarker(e.latlng);
+      getAddressFromLatLng(e.latlng);
+    });
+  }
+
+  function placeMarker(location) {
+    // Remove existing marker
+    if (marker) {
+      map.removeLayer(marker);
+    }
+    
+    // Create custom icon
+    const customIcon = L.divIcon({
+      className: 'custom-marker',
+      html: '📍',
+      iconSize: [30, 30],
+      iconAnchor: [15, 30]
+    });
+    
+    // Create new marker
+    marker = L.marker([location.lat, location.lng], { icon: customIcon })
+      .addTo(map)
+      .bindPopup('📍 Delivery Location')
+      .openPopup();
+
+    updateDeliveryInfo();
+  }
+
+  async function getAddressFromLatLng(latLng) {
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?lat=${latLng.lat}&lon=${latLng.lng}&format=json&addressdetails=1`
+      );
+      const data = await response.json();
+      
+      if (data && data.display_name) {
+        addressInput.value = data.display_name;
+      } else {
+        addressInput.value = `Coordinates: ${latLng.lat.toFixed(6)}, ${latLng.lng.toFixed(6)}`;
+      }
+    } catch (error) {
+      console.error('Error getting address:', error);
+      addressInput.value = `Coordinates: ${latLng.lat.toFixed(6)}, ${latLng.lng.toFixed(6)}`;
+    }
+  }
+
+  function getCurrentLocation() {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const userLocation = [position.coords.latitude, position.coords.longitude];
+          map.setView(userLocation, 15);
+          placeMarker({ lat: position.coords.latitude, lng: position.coords.longitude });
+          getAddressFromLatLng({ lat: position.coords.latitude, lng: position.coords.longitude });
+        },
+        (error) => {
+          alert("Unable to get your current location. Please pin the location manually on the map.");
+        }
+      );
+    } else {
+      alert("Geolocation is not supported by this browser.");
+    }
+  }
+
+  function clearMapSelection() {
+    if (marker) {
+      map.removeLayer(marker);
+      marker = null;
+    }
+    addressInput.value = "";
+    updateDeliveryInfo();
+  }
+
+  // ===== DELIVERY CHARGES CALCULATION =====
+  const shopLocation = { lat: 8.308476, lng: 124.858435 }; // RVN Petal Prowess location
+  const deliveryRate = 10; // ₱ per km
+
+  function calculateDistance(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLon/2)**2;
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+  }
+
+  function updateDeliveryInfo() {
+    if (marker && deliveryMethod.value === "Delivery") {
+      const pos = marker.getLatLng();
+      const distance = calculateDistance(shopLocation.lat, shopLocation.lng, pos.lat, pos.lng);
+      const roundedDistance = Math.round(distance * 100)/100;
+      const charge = Math.round(distance * deliveryRate);
+
+      deliveryKmEl.innerText = roundedDistance;
+      deliveryChargeEl.innerText = charge;
+      deliveryInfo.style.display = "block";
+
+      updateTotal();
+    } else {
+      deliveryInfo.style.display = "none";
+      updateTotal();
+    }
+  }
+
+  updatePrice();
+  toggleAddress();
+  toggleTime();
+
+  function submitOrder(e) {
+    e.preventDefault();
+    let flowers = "-";
+    if (flowerSection.style.display !== "none") {
+      const selected = Array.from(flowerSection.querySelectorAll("input:checked"))
+        .map(cb => cb.value);
+      if (selected.length > 0) flowers = selected.join(", ");
+    }
+
+    // Get coordinates if marker exists
+    let coordinates = null;
+    if (marker && deliveryMethod.value === "Delivery") {
+      const pos = marker.getLatLng();
+      coordinates = { lat: pos.lat, lng: pos.lng };
+    }
+
+    const order = {
+      product: productInput.value,
+      size: sizeEl.value,
+      quantity: quantity.value,
+      name: document.getElementById("name").value.trim(),
+      email: document.getElementById("email").value.trim(),
+      phone: document.getElementById("phone").value.trim(),
+      deliveryMethod: deliveryMethod.value,
+      address: addressInput.value.trim(),
+      coordinates: coordinates,
+      dateNeeded: document.getElementById("dateNeeded").value,
+      timeNeeded: timeInput.value,
+      flowerPreferences: flowers,
+      notes: document.getElementById("notes").value.trim() || "-",
+      status: "Pending"
+    };
+
+    const orders = JSON.parse(localStorage.getItem("orders")) || [];
+    orders.push(order);
+    localStorage.setItem("orders", JSON.stringify(orders));
+
+    // Show popup
+    thankYouPopup.style.display = "block";
+
+    // Add floating flowers
+    for (let i = 0; i < 8; i++) {
+      const flower = document.createElement('div');
+      flower.className = 'flower-emoji';
+      flower.style.left = Math.random() * 80 + '%';
+      flower.style.fontSize = 16 + Math.random() * 12 + 'px';
+      flower.innerText = '🌸';
+      thankYouPopup.appendChild(flower);
+      setTimeout(() => flower.remove(), 3000);
+    }
+
+    setTimeout(() => {
+      thankYouPopup.style.display = "none";
+      window.location.href = "products.html";
+    }, 5000);
+  }
+
+  function cancelOrder() {
+    window.location.href = "products.html";
+  }
+
+  // Update delivery info if delivery method changes
+  deliveryMethod.addEventListener('change', updateDeliveryInfo);
+
+  /***** ===== ADDED: Real-Time Date & Time Validation ===== *****/
+  const dateInput = document.getElementById("dateNeeded");
+
+  function setMinDate() {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    dateInput.min = `${yyyy}-${mm}-${dd}`;
+  }
+
+  function validateDateTime() {
+    const selectedDate = new Date(dateInput.value);
+    const now = new Date();
+
+    if (!dateInput.value) return;
+
+    // If selected date is today, ensure time is in the future
+    if (selectedDate.toDateString() === now.toDateString()) {
+      const [hours, minutes] = timeInput.value.split(":").map(Number);
+      const selectedTime = new Date();
+      selectedTime.setHours(hours, minutes, 0, 0);
+
+      if (selectedTime < now) {
+        alert("Time must be in the future for today. Please select a valid time.");
+        const rounded = new Date(now.getTime() + 5*60000);
+        timeInput.value = `${String(rounded.getHours()).padStart(2,'0')}:${String(rounded.getMinutes()).padStart(2,'0')}`;
+      }
+    }
+  }
+
+  dateInput.addEventListener('change', validateDateTime);
+  timeInput.addEventListener('change', validateDateTime);
+
+  setMinDate();
+</script>
+
+</body>
+</html>

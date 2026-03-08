@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Owner Login | RVN Petal Prowess</title>
+  <style>
+    /* ===== RESET ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    /* ===== PAGE ===== */
+ body.login-page {
+  min-height: 100vh;
+  background:
+    linear-gradient(rgba(46,125,50,0.4), rgba(46,125,50,0.4)),
+    url("images/landing-bg.jpg") center / cover no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+    /* ===== CONTAINER ===== */
+    .login-container {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    /* ===== CARD ===== */
+.login-form.card {
+  background: rgba(255,255,255,0.25);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255,255,255,0.3);
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+  animation: fadeIn 0.6s ease;
+}
+
+
+    /* ===== TITLE ===== */
+    .login-form h2 {
+      text-align: center;
+      color: #2e7d32;
+      margin-bottom: 22px;
+    }
+
+    /* ===== LABELS ===== */
+    .login-form label {
+      display: block;
+      margin: 14px 0 6px;
+      font-weight: 600;
+    }
+
+    /* ===== INPUTS ===== */
+    .login-form input {
+      width: 100%;
+      padding: 11px;
+      border-radius: 8px;
+      border: 1px solid #dcdcdc;
+    }
+
+    .login-form input:focus {
+      outline: none;
+      border-color: #43a047;
+      box-shadow: 0 0 0 2px rgba(67,160,71,0.2);
+    }
+
+    /* ===== BUTTON ===== */
+    .btn.login-btn {
+      width: 100%;
+      margin-top: 22px;
+      padding: 12px;
+      border-radius: 25px;
+      border: none;
+      background: #2e7d32;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .btn.login-btn:hover {
+      background: #256428;
+    }
+
+    /* ===== TOGGLE ===== */
+    .toggle-text {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.85rem;
+    }
+
+    .toggle-text a {
+      color: #2e7d32;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .toggle-text a:hover {
+      text-decoration: underline;
+    }
+    #flowers {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.flower {
+  position: absolute;
+  font-size: 24px;
+  animation: float linear infinite;
+  opacity: 0.8;
+}
+
+@keyframes float {
+  from {
+    transform: translateY(100vh) rotate(0deg);
+  }
+  to {
+    transform: translateY(-10vh) rotate(360deg);
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.login-form input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #dcdcdc;
+  background: rgba(255,255,255,0.9);
+  transition: 0.3s;
+}
+
+.login-form input:focus {
+  border-color: #43a047;
+  box-shadow: 0 0 8px rgba(67,160,71,0.4);
+  transform: scale(1.02);
+}
+.btn.login-btn {
+  width: 100%;
+  margin-top: 22px;
+  padding: 13px;
+  border-radius: 30px;
+  border: none;
+  background: linear-gradient(45deg,#2e7d32,#43a047);
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  transition: 0.3s;
+}
+
+.btn.login-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+}
+
+  </style>
+</head>
+<body class="login-page">
+<div id="flowers"></div>
+<div class="login-container">
+
+  <!-- LOGIN FORM -->
+  <form class="login-form card" onsubmit="login(event)">
+    <h2>Owner Login</h2>
+
+    <label>Username</label>
+    <input type="text" id="loginUser" placeholder="Enter your username" required>
+
+    <label>Password</label>
+    <input type="password" id="loginPass" placeholder="Enter your password" required>
+
+    <button class="btn login-btn">Login</button>
+
+    <p class="toggle-text">
+      No account? <a href="#" onclick="showRegister()">Register</a>
+    </p>
+  </form>
+
+  <!-- REGISTER FORM -->
+  <form class="login-form card" id="registerForm" style="display:none;" onsubmit="register(event)">
+    <h2>Register New Owner</h2>
+
+    <label>New Username</label>
+    <input type="text" id="regUser" placeholder="Enter new username" required>
+
+    <label>New Password</label>
+    <input type="password" id="regPass" placeholder="Enter new password" required>
+
+    <label>Owner Password (Required)</label>
+    <input type="password" id="ownerPass" placeholder="Enter owner password" required>
+
+    <button class="btn login-btn">Create Account</button>
+
+    <p class="toggle-text">
+      Already have an account? <a href="#" onclick="showLogin()">Login</a>
+    </p>
+  </form>
+
+</div>
+
+<script>
+  // ===== DEFAULT OWNER =====
+  const OWNER_USERNAME = "owner";
+  const OWNER_PASSWORD = "12345";
+
+  // Load saved accounts from LocalStorage
+  let accounts = JSON.parse(localStorage.getItem("accounts")) || [];
+
+  // ===== LOGIN FUNCTION =====
+  function login(e) {
+    e.preventDefault();
+
+    const user = document.getElementById("loginUser").value.trim();
+    const pass = document.getElementById("loginPass").value.trim();
+
+    // Check default owner
+    if (user === OWNER_USERNAME && pass === OWNER_PASSWORD) {
+      alert("Welcome Owner!");
+      window.location.href = "owner.html"; // redirect to dashboard
+      return;
+    }
+
+    // Check registered accounts
+    const found = accounts.find(acc => acc.username === user && acc.password === pass);
+
+    if (found) {
+      alert("Login successful!");
+      window.location.href = "owner.html";
+    } else {
+      alert("Invalid username or password!");
+    }
+  }
+
+  // ===== REGISTER FUNCTION =====
+  function register(e) {
+    e.preventDefault();
+
+    const newUser = document.getElementById("regUser").value.trim();
+    const newPass = document.getElementById("regPass").value.trim();
+    const ownerPass = document.getElementById("ownerPass").value.trim();
+
+    // Check owner password
+    if (ownerPass !== OWNER_PASSWORD) {
+      alert("Owner password incorrect!");
+      return;
+    }
+
+    // Check if username exists
+    const exists = accounts.find(acc => acc.username === newUser);
+    if (exists) {
+      alert("Username already exists!");
+      return;
+    }
+
+    // Save new account
+    accounts.push({ username: newUser, password: newPass });
+    localStorage.setItem("accounts", JSON.stringify(accounts));
+
+    alert("Account created successfully!");
+    showLogin();
+  }
+
+  // ===== TOGGLE FORMS =====
+  function showRegister() {
+    document.querySelector("form").style.display = "none";
+    document.getElementById("registerForm").style.display = "block";
+  }
+
+  function showLogin() {
+    document.querySelector("form").style.display = "block";
+    document.getElementById("registerForm").style.display = "none";
+  }
+</script>
+<script>
+const flowers = ["🌸","🌺","🌷","🌹","💐"];
+const container = document.getElementById("flowers");
+
+function createFlower() {
+  const f = document.createElement("div");
+  f.className = "flower";
+  f.innerText = flowers[Math.floor(Math.random()*flowers.length)];
+
+  f.style.left = Math.random() * 100 + "vw";
+  f.style.animationDuration = (5 + Math.random()*5) + "s";
+  f.style.fontSize = (18 + Math.random()*20) + "px";
+
+  container.appendChild(f);
+
+  setTimeout(() => f.remove(), 10000);
+}
+
+// create flowers continuously
+setInterval(createFlower, 600);
+</script>
+</body>
+</html>

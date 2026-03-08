@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Owner Dashboard | RVN Petal Prowess</title>
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:"Segoe UI", Arial, sans-serif; }
+
+body {
+  background: linear-gradient(135deg,#e8f5e9,#f1f8f4);
+  min-height:100vh;
+}
+
+/* HEADER */
+header {
+  background:#2e7d32;
+  color:white;
+  padding:18px 30px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  box-shadow:0 6px 18px rgba(0,0,0,0.2);
+}
+header h1 { font-size:1.5rem; }
+.logout-btn {
+  background:white;
+  color:#2e7d32;
+  border:none;
+  padding:8px 18px;
+  border-radius:20px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* DASHBOARD */
+.container { padding:30px; }
+
+/* SUMMARY */
+.summary {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+  margin-bottom:35px;
+}
+.card {
+  background:white;
+  padding:22px;
+  border-radius:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.12);
+}
+.card h3 { color:#2e7d32; font-size:0.95rem; margin-bottom:8px; }
+.card p { font-size:1.9rem; font-weight:bold; }
+
+/* SECTIONS */
+.section {
+  background:white;
+  padding:22px;
+  border-radius:18px;
+  margin-bottom:35px;
+  box-shadow:0 15px 35px rgba(0,0,0,0.15);
+}
+.section h2 { color:#2e7d32; margin-bottom:18px; }
+
+/* TABLE */
+.table-wrapper { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:0.85rem; }
+th {
+  background:#e8f5e9;
+  color:#2e7d32;
+  text-align:left;
+}
+th, td { padding:10px; border-bottom:1px solid #ddd; }
+tr:hover { background:#f6fbf8; }
+
+/* STATUS */
+.status {
+  padding:4px 10px;
+  border-radius:12px;
+  font-size:0.75rem;
+  font-weight:bold;
+}
+.Pending { background:#fff3cd; color:#856404; }
+.Approved { background:#d4edda; color:#155724; }
+.Rejected { background:#f8d7da; color:#721c24; }
+.Processing { background:#cce5ff; color:#0066cc; }
+.Ready { background:#e6f3ff; color:#004080; }
+
+/* FLOWER BADGES */
+.flower-badge {
+  display:inline-block;
+  background:#2e7d32;
+  color:white;
+  font-size:0.7rem;
+  padding:2px 6px;
+  border-radius:12px;
+  margin:1px 2px;
+}
+
+/* BUTTONS */
+.btn {
+  padding:6px 12px;
+  border-radius:18px;
+  border:none;
+  cursor:pointer;
+  font-size:0.75rem;
+  font-weight:bold;
+  margin:2px;
+}
+.approve-btn { background:#43a047; color:white; }
+.reject-btn { background:#c62828; color:white; }
+.delete-btn { background:#616161; color:white; }
+.ready-btn { background:#1976d2; color:white; }
+.pickup-deliver-btn { background:#ff9800; color:white; }
+.btn:hover { opacity:0.85; }
+
+/* MODAL STYLES */
+.modal {
+  display:none;
+  position:fixed;
+  z-index:1000;
+  left:0;
+  top:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.5);
+}
+.modal-content {
+  background:white;
+  margin:10% auto;
+  padding:25px;
+  border-radius:12px;
+  width:90%;
+  max-width:500px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.3);
+}
+.modal h3 { color:#c62828; margin-bottom:15px; }
+.modal textarea {
+  width:100%;
+  height:100px;
+  padding:10px;
+  border:2px solid #ddd;
+  border-radius:8px;
+  font-family:inherit;
+  resize:vertical;
+}
+.modal-buttons {
+  margin-top:15px;
+  display:flex;
+  gap:10px;
+  justify-content:flex-end;
+}
+.modal-btn {
+  padding:8px 16px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:bold;
+}
+.cancel-btn { background:#ddd; color:#333; }
+.confirm-btn { background:#c62828; color:white; }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌸 Owner Dashboard</h1>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+
+  <!-- SUMMARY -->
+  <div class="summary">
+    <div class="card"><h3>Total Orders</h3><p id="totalOrders">0</p></div>
+    <div class="card"><h3>Pending</h3><p id="pendingCount">0</p></div>
+    <div class="card"><h3>Processing</h3><p id="processingCount">0</p></div>
+    <div class="card"><h3>Ready</h3><p id="readyCount">0</p></div>
+    <div class="card"><h3>Rejected</h3><p id="rejectedCount">0</p></div>
+  </div>
+
+  <!-- DYNAMIC STATUS SLIDE -->
+  <div class="section" id="statusSlide" style="display:none;">
+    <h2 id="statusSlideTitle"></h2>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Size</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Delivery Method</th>
+            <th>Address</th>
+            <th>Date & Time of Pick up/Delivery</th>
+            <th>Preferences</th>
+            <th>Notes</th>
+            <th>Qty</th>
+            <th>Status</th>
+            <th>Date and Time of Status Change</th>
+            <th>Rejection Reason</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="statusSlideBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PENDING ORDERS -->
+  <div class="section" id="pendingOrdersSection">
+    <h2>🟡 Pending Orders</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Size</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Delivery Method</th>
+            <th>Address</th>
+            <th>Date & Time of Pick up/Delivery</th>
+            <th>Preferences</th>
+            <th>Notes</th>
+            <th>Qty</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="pendingOrders"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PROCESSING ORDERS -->
+  <div class="section" id="processingOrdersSection">
+    <h2>⚙️ Processing Orders</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Size</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Delivery Method</th>
+            <th>Address</th>
+            <th>Date & Time of Pick up/Delivery</th>
+            <th>Preferences</th>
+            <th>Notes</th>
+            <th>Qty</th>
+            <th>Status</th>
+            <th>Date and Time of Approval</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="processingOrders"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="section" id="historySection">
+    <h2>📜 Order History</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Size</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Delivery Method</th>
+            <th>Address</th>
+            <th>Date & Time of Pick up/Delivery</th>
+            <th>Preferences</th>
+            <th>Notes</th>
+            <th>Qty</th>
+            <th>Status</th>
+            <th>Date and Time of Status Change</th>
+            <th>Rejection Reason</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="completedOrders"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- REJECTION REASON MODAL -->
+<div id="rejectionModal" class="modal">
+  <div class="modal-content">
+    <h3>Reject Order</h3>
+    <p style="margin-bottom:15px;">Please provide a reason for rejecting this order:</p>
+    <textarea id="rejectionReason" placeholder="Enter rejection reason..."></textarea>
+    <div class="modal-buttons">
+      <button class="modal-btn cancel-btn" onclick="closeRejectionModal()">Cancel</button>
+      <button class="modal-btn confirm-btn" onclick="confirmRejection()">Reject Order</button>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", loadOrders);
+
+let currentRejectIndex = -1;
+
+// function to convert 24h time to 12h with AM/PM
+function formatTime(timeStr) {
+  if (!timeStr) return "";
+  let [hour, min] = timeStr.split(":").map(Number);
+  const ampm = hour >= 12 ? "PM" : "AM";
+  hour = hour % 12 || 12;
+  return `${hour}:${min.toString().padStart(2,"0")} ${ampm}`;
+}
+
+function loadOrders() {
+  const orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+  const pending = document.getElementById("pendingOrders");
+  const processing = document.getElementById("processingOrders");
+  const completed = document.getElementById("completedOrders");
+
+  let pendingC = 0, processingC = 0, readyC = 0, rejectedC = 0;
+
+  pending.innerHTML = "";
+  processing.innerHTML = "";
+  completed.innerHTML = "";
+
+  orders.forEach((o, i) => {
+    if (o.status === "Pending") pendingC++;
+    if (o.status === "Processing") processingC++;
+    if (o.status === "Ready") readyC++;
+    if (o.status === "Rejected") rejectedC++;
+
+    const customerName = (o.name || "").trim() || "Unidentified";
+
+    let flowerHTML = "-";
+    if (o.flowerPreferences && o.flowerPreferences !== "-") {
+      const flowers = o.flowerPreferences.split(",").map(f => f.trim());
+      flowerHTML = flowers.map(f => `<span class="flower-badge">${f}</span>`).join(" ");
+    }
+
+    const statusChangeTime = o.approvedAt || o.rejectedAt || o.readyAt || "-";
+    const dateTime = `${o.dateNeeded} ${formatTime(o.timeNeeded)}`;
+
+    const row = document.createElement("tr");
+
+    if (o.status === "Pending") {
+      row.innerHTML = `
+        <td>${o.product}</td>
+        <td>${o.size}</td>
+        <td>${customerName}</td>
+        <td>${o.email || "-"}</td>
+        <td>${o.phone || "-"}</td>
+        <td>${o.deliveryMethod}</td>
+        <td>${o.address}</td>
+        <td>${dateTime}</td>
+        <td>${flowerHTML}</td>
+        <td>${o.notes || "-"}</td>
+        <td>${o.quantity}</td>
+        <td><span class="status ${o.status}">${o.status}</span></td>
+      `;
+      const action = document.createElement("td");
+      action.innerHTML = `
+        <button class="btn approve-btn" onclick="updateStatus(${i}, 'Processing')">Approve</button>
+        <button class="btn reject-btn" onclick="openRejectionModal(${i})">Reject</button>
+      `;
+      row.appendChild(action);
+      pending.appendChild(row);
+
+    } else if (o.status === "Processing") {
+      row.innerHTML = `
+        <td>${o.product}</td>
+        <td>${o.size}</td>
+        <td>${customerName}</td>
+        <td>${o.email || "-"}</td>
+        <td>${o.phone || "-"}</td>
+        <td>${o.deliveryMethod}</td>
+        <td>${o.address}</td>
+        <td>${dateTime}</td>
+        <td>${flowerHTML}</td>
+        <td>${o.notes || "-"}</td>
+        <td>${o.quantity}</td>
+        <td><span class="status ${o.status}">${o.status}</span></td>
+        <td>${statusChangeTime}</td>
+      `;
+      const action = document.createElement("td");
+      action.innerHTML = `<button class="btn ready-btn" onclick="updateStatus(${i}, 'Ready')">Mark as Ready</button>`;
+      row.appendChild(action);
+      processing.appendChild(row);
+
+    } else {
+      // Ready and Rejected orders go to history
+      row.innerHTML = `
+        <td>${o.product}</td>
+        <td>${o.size}</td>
+        <td>${customerName}</td>
+        <td>${o.email || "-"}</td>
+        <td>${o.phone || "-"}</td>
+        <td>${o.deliveryMethod}</td>
+        <td>${o.address}</td>
+        <td>${dateTime}</td>
+        <td>${flowerHTML}</td>
+        <td>${o.notes || "-"}</td>
+        <td>${o.quantity}</td>
+        <td><span class="status ${o.status}">${o.status}</span></td>
+        <td>${statusChangeTime}</td>
+        <td>${o.rejectionReason || "-"}</td>
+      `;
+      const action = document.createElement("td");
+      action.innerHTML = `<button class="btn delete-btn" onclick="deleteOrder(${i})">Delete</button>`;
+      row.appendChild(action);
+      completed.appendChild(row);
+    }
+  });
+
+  document.getElementById("totalOrders").innerText = orders.length;
+  document.getElementById("pendingCount").innerText = pendingC;
+  document.getElementById("processingCount").innerText = processingC;
+  document.getElementById("readyCount").innerText = readyC;
+  document.getElementById("rejectedCount").innerText = rejectedC;
+}
+
+function updateStatus(index, status) {
+  const orders = JSON.parse(localStorage.getItem("orders")) || [];
+  orders[index].status = status;
+  const now = new Date().toLocaleString();
+  
+  if (status === "Processing") {
+    orders[index].approvedAt = now; 
+    orders[index].rejectedAt = null;
+    orders[index].readyAt = null;
+  }
+  if (status === "Ready") {
+    orders[index].readyAt = now;
+  }
+  
+  localStorage.setItem("orders", JSON.stringify(orders));
+  loadOrders();
+}
+
+function markAsPickedUp(index) {
+  if (!confirm("Mark this order as picked up/delivered?")) return;
+  const orders = JSON.parse(localStorage.getItem("orders")) || [];
+  orders[index].status = "Completed";
+  orders[index].completedAt = new Date().toLocaleString();
+  
+  localStorage.setItem("orders", JSON.stringify(orders));
+  loadOrders();
+}
+
+function openRejectionModal(index) {
+  currentRejectIndex = index;
+  document.getElementById("rejectionReason").value = "";
+  document.getElementById("rejectionModal").style.display = "block";
+}
+
+function closeRejectionModal() {
+  document.getElementById("rejectionModal").style.display = "none";
+  currentRejectIndex = -1;
+}
+
+function confirmRejection() {
+  const reason = document.getElementById("rejectionReason").value.trim();
+  if (!reason) {
+    alert("Please provide a reason for rejection.");
+    return;
+  }
+  
+  const orders = JSON.parse(localStorage.getItem("orders")) || [];
+  orders[currentRejectIndex].status = "Rejected";
+  orders[currentRejectIndex].rejectionReason = reason;
+  orders[currentRejectIndex].rejectedAt = new Date().toLocaleString();
+  orders[currentRejectIndex].approvedAt = null;
+  orders[currentRejectIndex].readyAt = null;
+  
+  localStorage.setItem("orders", JSON.stringify(orders));
+  closeRejectionModal();
+  loadOrders();
+}
+
+function deleteOrder(index) {
+  if (!confirm("Delete this order permanently?")) return;
+  const orders = JSON.parse(localStorage.getItem("orders")) || [];
+  orders.splice(index, 1);
+  localStorage.setItem("orders", JSON.stringify(orders));
+  loadOrders();
+}
+
+function logout() {
+  if (confirm("Logout from dashboard?")) window.location.href = "login.html";
+}
+
+// Make summary cards clickable
+document.getElementById("totalOrders").style.cursor = "pointer";
+document.getElementById("pendingCount").style.cursor = "pointer";
+document.getElementById("processingCount").style.cursor = "pointer";
+document.getElementById("readyCount").style.cursor = "pointer";
+document.getElementById("rejectedCount").style.cursor = "pointer";
+
+document.getElementById("totalOrders").addEventListener("click", () => {
+  document.getElementById("statusSlide").style.display = "none";
+  document.getElementById("pendingOrdersSection").style.display = "block";
+  document.getElementById("processingOrdersSection").style.display = "block";
+  document.getElementById("historySection").style.display = "block";
+});
+
+document.getElementById("pendingCount").addEventListener("click", () => showStatusSlide("Pending"));
+document.getElementById("processingCount").addEventListener("click", () => showStatusSlide("Processing"));
+document.getElementById("readyCount").addEventListener("click", () => showStatusSlide("Ready"));
+document.getElementById("rejectedCount").addEventListener("click", () => showStatusSlide("Rejected"));
+
+function showStatusSlide(status) {
+  const orders = JSON.parse(localStorage.getItem("orders")) || [];
+  const filtered = orders.filter(o => o.status === status);
+
+  document.getElementById("pendingOrdersSection").style.display = "none";
+  document.getElementById("processingOrdersSection").style.display = "none";
+  document.getElementById("historySection").style.display = "none";
+
+  const slide = document.getElementById("statusSlide");
+  const title = document.getElementById("statusSlideTitle");
+  const tbody = document.getElementById("statusSlideBody");
+
+  title.innerText = `${status} Orders`;
+  tbody.innerHTML = "";
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="15" style="text-align:center">No ${status} orders yet.</td></tr>`;
+  } else {
+    filtered.forEach((o, originalIndex) => {
+      const customerName = (o.name || "").trim() || "Unidentified";
+      let flowerHTML = "-";
+      if (o.flowerPreferences && o.flowerPreferences !== "-") {
+        const flowers = o.flowerPreferences.split(",").map(f => f.trim());
+        flowerHTML = flowers.map(f => `<span class="flower-badge">${f}</span>`).join(" ");
+      }
+      const statusChangeTime = o.approvedAt || o.rejectedAt || o.readyAt || "-";
+      const dateTime = `${o.dateNeeded} ${formatTime(o.timeNeeded)}`;
+
+      // Find the actual index in the full orders array
+      const allOrders = JSON.parse(localStorage.getItem("orders")) || [];
+      const actualIndex = allOrders.findIndex(order => 
+        order.product === o.product && 
+        order.email === o.email && 
+        order.dateNeeded === o.dateNeeded &&
+        order.timeNeeded === o.timeNeeded
+      );
+
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${o.product}</td>
+        <td>${o.size}</td>
+        <td>${customerName}</td>
+        <td>${o.email || "-"}</td>
+        <td>${o.phone || "-"}</td>
+        <td>${o.deliveryMethod}</td>
+        <td>${o.address}</td>
+        <td>${dateTime}</td>
+        <td>${flowerHTML}</td>
+        <td>${o.notes || "-"}</td>
+        <td>${o.quantity}</td>
+        <td><span class="status ${o.status}">${o.status}</span></td>
+        <td>${statusChangeTime}</td>
+        <td>${o.rejectionReason || "-"}</td>
+      `;
+
+      const action = document.createElement("td");
+      if (status === "Processing") {
+        action.innerHTML = `<button class="btn ready-btn" onclick="updateStatus(${actualIndex}, 'Ready')">Mark as Ready</button>`;
+      } else if (status === "Ready") {
+        action.innerHTML = `<button class="btn pickup-deliver-btn" onclick="markAsPickedUp(${actualIndex})">Ready to Pick Up/Deliver</button>`;
+      } else {
+        action.innerHTML = "-";
+      }
+      row.appendChild(action);
+      tbody.appendChild(row);
+    });
+  }
+
+  slide.style.display = "block";
+  slide.scrollIntoView({ behavior: "smooth" });
+}
+
+// Close modal when clicking outside of it
+window.onclick = function(event) {
+  const modal = document.getElementById("rejectionModal");
+  if (event.target === modal) {
+    closeRejectionModal();
+  }
+}
+</script>
+
+</body>
+</html>
